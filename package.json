@@ -1,0 +1,16 @@
+{
+  "name": "julian-personal-page",
+  "private": true,
+  "workspaces": [
+    "app/*"
+  ],
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "dev:web": "npm run dev -w @julian/web",
+    "dev:api": "npm run dev -w @julian/backend",
+    "typecheck": "npm run typecheck --workspaces"
+  }
+}
