@@ -10,7 +10,7 @@ export interface Project {
   details: string;
   stack: string[];
   gallery: Partial<Record<View, Shot[]>>;
-  links?: { title: string; url: string }[];
+  links?: { title: string; url: string; hidden?: boolean }[];
 }
 
 function shots(folder: string, entries: [string, string, number, number][]): Shot[] {
@@ -38,7 +38,7 @@ export const projects: Project[] = [
     },
     links: [
       { title: 'Abrir demo', url: 'https://agenda-lab-unal.vercel.app/' },
-      { title: 'Ver código', url: 'https://github.com/JulianSantosC/agenda-lab' },
+      { title: 'Ver código', url: 'https://github.com/JulianSantosC/agenda-lab', hidden: true },
     ],
   },
   {

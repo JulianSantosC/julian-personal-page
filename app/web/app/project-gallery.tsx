@@ -67,6 +67,7 @@ function GalleryDialog({ project, onClose }: { project: Project; onClose: () => 
   const gallery = useRef<HTMLElement>(null);
   const [view, setView] = useState<View>(project.gallery.web?.length ? 'web' : 'mobile');
   const views = (['web', 'mobile'] as const).filter((option) => project.gallery[option]?.length);
+  const visibleLinks = project.links?.filter((link) => !link.hidden);
 
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -90,11 +91,15 @@ function GalleryDialog({ project, onClose }: { project: Project; onClose: () => 
         if (!motion.matches) return;
 
         const bottom = element.getBoundingClientRect().bottom;
-        const revealDistance = Math.min(180, element.clientHeight * .25);
+        const revealDistance = Math.min(300, element.clientHeight * .4);
+        const remainingScroll = element.scrollHeight - element.clientHeight - element.scrollTop;
         const positions = Array.from(figures, (figure) => figure.getBoundingClientRect().top);
 
         figures.forEach((figure, index) => {
-          const progress = Math.max(0, Math.min(1, (bottom - positions[index]) / revealDistance));
+          const entered = bottom - positions[index];
+          // Let short captures reach full size even at the end of the gallery.
+          const distance = Math.max(1, Math.min(revealDistance, entered + remainingScroll - 1));
+          const progress = Math.max(0, Math.min(1, entered / distance));
           figure.style.setProperty('--reveal', progress.toFixed(3));
         });
       });
@@ -127,8 +132,26 @@ function GalleryDialog({ project, onClose }: { project: Project; onClose: () => 
   }
 
   function dismiss() {
-    dialog.current?.close();
-    onClose();
+    const element = dialog.current;
+    if (!element?.open || element.dataset.closing) return;
+
+    const finish = () => {
+      if (!element.open) return;
+      element.close();
+      onClose();
+    };
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finish();
+      return;
+    }
+
+    element.dataset.closing = 'true';
+    const animation = element.animate(
+      [{ transform: getComputedStyle(element).transform }, { transform: 'translateY(100dvh)' }],
+      { duration: 340, easing: 'cubic-bezier(.55, 0, .8, .45)', fill: 'forwards' },
+    );
+    animation.finished.then(finish, finish);
   }
 
   return (
@@ -172,9 +195,9 @@ function GalleryDialog({ project, onClose }: { project: Project; onClose: () => 
         <div>
           <p className="gallery-summary">{project.summary}</p>
           <p className="gallery-description">{project.details}</p>
-          {project.links && (
+          {visibleLinks && visibleLinks.length > 0 && (
             <div className="gallery-links">
-              {project.links.map((link) => (
+              {visibleLinks.map((link) => (
                 <a key={link.url} href={link.url} target="_blank" rel="noreferrer">
                   {link.title} <ArrowUpRight size={15} aria-hidden="true" />
                 </a>

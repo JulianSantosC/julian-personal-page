@@ -169,7 +169,8 @@ html:has(.gallery-dialog[open]) { overflow: hidden; }
   box-shadow: 0 20px 64px #211f1c38;
 }
 .gallery-dialog[open] { animation: gallery-slide .44s cubic-bezier(.22,.7,.2,1) both; }
-.gallery-dialog::backdrop { background: #201c1780; backdrop-filter: blur(5px); }
+.gallery-dialog::backdrop { background: #201c1780; backdrop-filter: blur(5px); transition: opacity .3s ease-in; }
+.gallery-dialog[data-closing]::backdrop { opacity: 0; }
 .gallery-bar {
   position: sticky;
   z-index: 1;
