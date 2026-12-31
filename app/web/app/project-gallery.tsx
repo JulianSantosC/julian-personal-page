@@ -1,8 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Monitor, Smartphone, X } from 'lucide-react';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { ArrowLeft, ArrowUpRight, Monitor, Smartphone } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { projects, type Project, type View } from './portfolio-data';
 
 const labels = { web: 'Escritorio', mobile: 'Móvil' };
@@ -17,7 +17,7 @@ export function ProjectGallery() {
 
   function close() {
     setActive(null);
-    trigger.current?.focus();
+    trigger.current?.focus({ preventScroll: true });
   }
 
   return (
@@ -34,7 +34,7 @@ export function ProjectGallery() {
           const mobile = project.gallery.mobile?.[0];
           const secondary = project.gallery.mobile?.[1];
           return (
-            <button className={`project-card ${project.id}`} key={project.id} type="button"
+            <button className={`project-card ${project.id}`} key={project.id} type="button" aria-haspopup="dialog"
               onClick={(event) => {
                 trigger.current = event.currentTarget;
                 setActive(project);
@@ -56,86 +56,170 @@ export function ProjectGallery() {
           );
         })}
       </div>
-      {active && <GalleryDialog project={active} initialView={filter === 'mobile' ? 'mobile' : 'web'} onClose={close} />}
+      {active && <GalleryDialog project={active} onClose={close} />}
     </>
   );
 }
 
-function GalleryDialog({ project, initialView, onClose }: {
-  project: Project;
-  initialView: View;
-  onClose: () => void;
-}) {
+function GalleryDialog({ project, onClose }: { project: Project; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [view, setView] = useState<View>(project.gallery[initialView] ? initialView : 'mobile');
-  const [index, setIndex] = useState(0);
-  const views = (Object.keys(project.gallery) as View[]);
-  const gallery = project.gallery[view]!;
-  const shot = gallery[index];
+  const bar = useRef<HTMLDivElement>(null);
+  const gallery = useRef<HTMLElement>(null);
+  const [view, setView] = useState<View>(project.gallery.web?.length ? 'web' : 'mobile');
+  const views = (['web', 'mobile'] as const).filter((option) => project.gallery[option]?.length);
+  const visibleLinks = project.links?.filter((link) => !link.hidden);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current;
-    element?.showModal();
-    document.body.classList.add('gallery-open');
-    return () => {
-      element?.close();
-      document.body.classList.remove('gallery-open');
-    };
+    if (!element) return;
+    element.showModal();
+    return () => element.close();
   }, []);
 
-  function dismiss() {
-    dialog.current?.close();
-    onClose();
-  }
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    const figures = gallery.current?.querySelectorAll('figure');
+    if (!element || !figures) return;
 
-  function advance(step: number) {
-    setIndex((current) => (current + step + gallery.length) % gallery.length);
-  }
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    let frame = 0;
 
-  function handleKeys(event: KeyboardEvent<HTMLDialogElement>) {
-    if (gallery.length < 2) return;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault();
-      advance(event.key === 'ArrowLeft' ? -1 : 1);
+    const schedule = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        if (!motion.matches) return;
+
+        const bottom = element.getBoundingClientRect().bottom;
+        const revealDistance = Math.min(300, element.clientHeight * .4);
+        const remainingScroll = element.scrollHeight - element.clientHeight - element.scrollTop;
+        const positions = Array.from(figures, (figure) => figure.getBoundingClientRect().top);
+
+        figures.forEach((figure, index) => {
+          const entered = bottom - positions[index];
+          // Let short captures reach full size even at the end of the gallery.
+          const distance = Math.max(1, Math.min(revealDistance, entered + remainingScroll - 1));
+          const progress = Math.max(0, Math.min(1, entered / distance));
+          figure.style.setProperty('--reveal', progress.toFixed(3));
+        });
+      });
+    };
+
+    element.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    motion.addEventListener('change', schedule);
+    schedule();
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      element.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      motion.removeEventListener('change', schedule);
+    };
+  }, [view]);
+
+  function showView(option: View) {
+    if (option === view) return;
+
+    const element = dialog.current;
+    const section = gallery.current;
+    const toolbar = bar.current;
+    if (element && section && toolbar) {
+      const offset = section.getBoundingClientRect().top - toolbar.getBoundingClientRect().bottom;
+      if (offset < 0) element.scrollTop += offset;
     }
+    setView(option);
+  }
+
+  function dismiss() {
+    const element = dialog.current;
+    if (!element?.open || element.dataset.closing) return;
+
+    const finish = () => {
+      if (!element.open) return;
+      element.close();
+      onClose();
+    };
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finish();
+      return;
+    }
+
+    element.dataset.closing = 'true';
+    const animation = element.animate(
+      [{ transform: getComputedStyle(element).transform }, { transform: 'translateY(100dvh)' }],
+      { duration: 340, easing: 'cubic-bezier(.55, 0, .8, .45)', fill: 'forwards' },
+    );
+    animation.finished.then(finish, finish);
   }
 
   return (
-    <dialog ref={dialog} className="gallery-dialog" aria-labelledby="gallery-title" onCancel={(event) => {
-      event.preventDefault();
-      dismiss();
-    }} onKeyDown={handleKeys} onClick={(event) => { if (event.currentTarget === event.target) dismiss(); }}>
-      <div className="gallery-content">
-        <header className="gallery-header">
-          <div><p className="mono">{project.category}</p><h2 id="gallery-title">{project.name}</h2></div>
-          <button type="button" className="icon-button" autoFocus onClick={dismiss} aria-label="Cerrar galería"><X /></button>
-        </header>
-        <p className="gallery-description">{project.details}</p>
-        <ul className="tech-list">{project.stack.map((tech) => <li key={tech}>{tech}</li>)}</ul>
-        {project.links && <div className="gallery-links">{project.links.map((link) => (
-          <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.title} <ArrowUpRight size={15} aria-hidden="true" /></a>
-        ))}</div>}
-        <div className="gallery-toolbar">
-          <div className="filters" aria-label="Dispositivo">
+    <dialog
+      ref={dialog}
+      className={`gallery-dialog ${project.color}`}
+      aria-labelledby="gallery-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        dismiss();
+      }}
+      onClick={(event) => {
+        if (event.currentTarget === event.target) dismiss();
+      }}
+    >
+      <div className="gallery-bar" ref={bar}>
+        <button type="button" className="gallery-back" autoFocus onClick={dismiss}>
+          <ArrowLeft size={19} aria-hidden="true" /> Volver a proyectos
+        </button>
+        {views.length > 1 && (
+          <div className="filters gallery-switch" role="group" aria-label="Dispositivo de las capturas">
             {views.map((option) => {
               const Icon = option === 'web' ? Monitor : Smartphone;
-              return <button key={option} aria-pressed={view === option} onClick={() => { setView(option); setIndex(0); }} type="button">
-                <Icon size={16} aria-hidden="true" /> {labels[option]}
-              </button>;
+              return (
+                <button key={option} aria-pressed={view === option} onClick={() => showView(option)} type="button">
+                  <Icon size={16} aria-hidden="true" /> {labels[option]}
+                </button>
+              );
             })}
           </div>
-          {gallery.length > 1 && <div className="gallery-nav">
-            <button type="button" className="icon-button" onClick={() => advance(-1)} aria-label="Captura anterior"><ArrowLeft size={18} /></button>
-            <button type="button" className="icon-button" onClick={() => advance(1)} aria-label="Siguiente captura"><ArrowRight size={18} /></button>
-          </div>}
-        </div>
-        <figure className="gallery-figure">
-          <div className={`gallery-stage ${view} ${project.color}`}>
-            <Image key={shot.src} src={shot.src} alt={shot.title} fill sizes="(max-width: 860px) 89vw, 800px" />
-          </div>
-          <figcaption aria-live="polite">{index + 1} / {gallery.length} · {shot.title}</figcaption>
-        </figure>
+        )}
       </div>
+      <header className="gallery-header">
+        <div>
+          <p className="mono">{project.category}</p>
+          <h2 id="gallery-title">{project.name}</h2>
+          <ul className="tech-list" aria-label="Tecnologías utilizadas">
+            {project.stack.map((tech) => <li key={tech}>{tech}</li>)}
+          </ul>
+        </div>
+        <div>
+          <p className="gallery-summary">{project.summary}</p>
+          <p className="gallery-description">{project.details}</p>
+          {visibleLinks && visibleLinks.length > 0 && (
+            <div className="gallery-links">
+              {visibleLinks.map((link) => (
+                <a key={link.url} href={link.url} target="_blank" rel="noreferrer">
+                  {link.title} <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </header>
+      <section ref={gallery} className={`gallery-shots ${view}`} aria-label={`Capturas de ${labels[view].toLowerCase()}`}>
+        {project.gallery[view]?.map((shot) => (
+          <figure className="gallery-figure" key={shot.src}>
+            <Image
+              src={shot.src}
+              alt={`${project.name} · ${shot.title}`}
+              width={shot.width}
+              height={shot.height}
+              sizes={view === 'web' ? '(max-width: 1200px) 90vw, 1040px' : '(max-width: 350px) 86vw, 315px'}
+            />
+            <figcaption>{shot.title}</figcaption>
+          </figure>
+        ))}
+      </section>
     </dialog>
   );
 }

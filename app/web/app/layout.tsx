@@ -3,8 +3,8 @@ import '@fontsource-variable/manrope';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Julián Santos — Ingeniero de software',
-  description: 'Portafolio de Julián Santos, ingeniero de software full stack en Colombia. Proyectos web, aplicaciones móviles y experiencia en producción.',
+  title: 'Julián Santos — Desarrollador de software',
+  description: 'Portafolio de Julián Santos, desarrollador de software full stack en Colombia. Desarrollo web y móvil, mantenimiento de aplicaciones empresariales y soporte en producción.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

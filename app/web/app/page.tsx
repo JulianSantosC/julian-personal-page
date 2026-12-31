@@ -5,6 +5,7 @@ import { Motion } from './motion';
 import { experience } from './portfolio-data';
 import { ProjectGallery } from './project-gallery';
 
+const showContact = false;
 const github = 'https://github.com/JulianSantosC';
 
 export default function Home() {
@@ -17,20 +18,25 @@ export default function Home() {
           <a className="brand" href="#inicio" aria-label="Julián Santos, inicio">JS<span>.</span></a>
           <nav aria-label="Navegación principal">
             <a href="#proyectos">Proyectos</a>
+            <a href="#acerca-de">Acerca de</a>
             <a href="#experiencia">Experiencia</a>
           </nav>
-          <a className="button header-contact" href="#contacto">Contacto <ArrowUpRight aria-hidden="true" size={15} /></a>
+          {showContact && (
+            <a className="button header-contact" href="#contacto">Contacto <ArrowUpRight aria-hidden="true" size={15} /></a>
+          )}
         </div>
       </header>
       <main id="contenido">
         <section className="hero shell" id="inicio" aria-labelledby="intro">
           <div className="hero-content">
-            <p className="eyebrow mono"><span /> Ingeniero de software full stack</p>
+            <p className="eyebrow mono"><span /> Desarrollador de software full stack</p>
             <h1 id="intro">Julián<br />Santos<span>.</span></h1>
-            <p className="hero-intro">Desarrollo plataformas web y aplicaciones móviles. Me gusta llevarlas desde la primera idea hasta que funcionan en producción.</p>
+            <p className="hero-intro">Desarrollo y mantengo aplicaciones web y móviles para empresas. Trabajo desde la implementación de nuevas funcionalidades hasta el soporte en producción.</p>
             <div className="hero-actions">
               <a href="#proyectos" className="button primary">Ver proyectos <ArrowDown aria-hidden="true" size={18} /></a>
-              <a href={github} className="button social" target="_blank" rel="noreferrer"><Github aria-hidden="true" size={18} /> GitHub <ArrowUpRight aria-hidden="true" size={14} /></a>
+              {showContact && (
+                <a href={github} className="button social" target="_blank" rel="noreferrer"><Github aria-hidden="true" size={18} /> GitHub <ArrowUpRight aria-hidden="true" size={14} /></a>
+              )}
             </div>
           </div>
           <figure className="portrait">
@@ -48,7 +54,7 @@ export default function Home() {
         </section>
         <div className="tech-strip" aria-label="Tecnologías principales">
           <div className="shell strip-inner">
-            {['TypeScript', 'React / Next.js', 'NestJS', 'Flutter', 'Laravel', 'AWS'].map((tech) => <span key={tech}>{tech}</span>)}
+            {['JavaScript', 'Vue.js', 'PHP / Laravel', 'MySQL', 'AWS', 'Flutter / Firebase'].map((tech) => <span key={tech}>{tech}</span>)}
           </div>
         </div>
         <section className="section shell work" id="proyectos" aria-labelledby="project-heading">
@@ -59,12 +65,22 @@ export default function Home() {
           </div>
           <ProjectGallery />
         </section>
+        <section className="section shell about" id="acerca-de" aria-labelledby="about-heading">
+          <div className="section-heading" data-reveal>
+            <h2 id="about-heading">Acerca de mí<span>.</span></h2>
+          </div>
+          <div className="about-copy" data-reveal>
+            <p>Desarrollo, mantengo y doy soporte a aplicaciones empresariales en producción. Trabajo en frontend con JavaScript y Vue.js, en backend con PHP y Laravel, y en la gestión y optimización de bases de datos MySQL. También administro infraestructura en AWS (EC2, RDS, Amplify y Aurora) y desarrollo aplicaciones móviles con Flutter y Firebase.</p>
+            <p>He contribuido a proyectos para Nutresa, Castrol y la Oficina de Transferencia de Resultados de Investigación (OTRI) de la Universidad Distrital Francisco José de Caldas. Parte de mi trabajo ha sido implementar funcionalidades, optimizar consultas SQL, administrar bases de datos, resolver incidentes y desplegar aplicaciones en distintos entornos.</p>
+            <p>Me gusta aprender, trabajar en equipo y escuchar distintas perspectivas. Me motiva ver que un sistema le facilita el trabajo a quien lo usa. Para construir software eficiente, escalable y confiable, valoro tanto la calidad del código como la colaboración con el equipo, los clientes y los usuarios finales.</p>
+          </div>
+        </section>
         <section className="experience" id="experiencia" aria-labelledby="experience-heading">
           <div className="shell section experience-inner">
             <div className="section-heading" data-reveal>
               <p className="eyebrow mono"><span /> Trayectoria</p>
               <h2 id="experience-heading">Experiencia<span>.</span></h2>
-              <p>Desarrollo de producto, infraestructura y soporte en producción.</p>
+              <p>Desarrollo y mantenimiento de aplicaciones empresariales, despliegues y soporte en producción.</p>
             </div>
             <div className="timeline">
               {experience.map((job, index) => (
@@ -79,19 +95,21 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <section className="contact section shell" id="contacto" aria-labelledby="contact-heading">
-          <div className="section-heading" data-reveal>
-            <p className="eyebrow mono"><span /> Contacto</p>
-            <h2 id="contact-heading">Hablemos<span>.</span></h2>
-            <p>Cuéntame sobre tu proyecto, qué necesitas construir y en qué etapa estás.</p>
-          </div>
-          <ContactForm />
-        </section>
+        {showContact && (
+          <section className="contact section shell" id="contacto" aria-labelledby="contact-heading">
+            <div className="section-heading" data-reveal>
+              <p className="eyebrow mono"><span /> Contacto</p>
+              <h2 id="contact-heading">Hablemos<span>.</span></h2>
+              <p>Cuéntame qué necesitas construir o mejorar y quiénes usarán la solución.</p>
+            </div>
+            <ContactForm />
+          </section>
+        )}
       </main>
       <footer className="site-footer">
         <div className="shell footer-inner">
           <a className="brand" href="#inicio" aria-label="Julián Santos, inicio">JS<span>.</span></a>
-          <span>Julián Santos · Ingeniero de software</span>
+          <span>Julián Santos · Desarrollador de software</span>
           <a className="back-top" href="#inicio">Volver arriba <ArrowUp size={16} aria-hidden="true" /></a>
         </div>
       </footer>
