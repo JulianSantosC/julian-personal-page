@@ -1,5 +1,5 @@
 export type View = 'web' | 'mobile';
-export type Shot = { src: string; title: string };
+export type Shot = { src: string; title: string; width: number; height: number };
 
 export interface Project {
   id: string;
@@ -10,11 +10,11 @@ export interface Project {
   details: string;
   stack: string[];
   gallery: Partial<Record<View, Shot[]>>;
-  links?: { title: string; url: string }[];
+  links?: { title: string; url: string; hidden?: boolean }[];
 }
 
-function shots(folder: string, entries: [string, string][]): Shot[] {
-  return entries.map(([file, title]) => ({ src: `/portfolio/${folder}/${file}`, title }));
+function shots(folder: string, entries: [string, string, number, number][]): Shot[] {
+  return entries.map(([file, title, width, height]) => ({ src: `/portfolio/${folder}/${file}`, title, width, height }));
 }
 
 export const projects: Project[] = [
@@ -24,12 +24,21 @@ export const projects: Project[] = [
     details: 'Lideré y participé en el diseño y desarrollo de una plataforma para consultar actividades, verificar disponibilidad y gestionar reservas. Implementamos reglas de horarios y aforos, notificaciones, control de acceso y aislamiento de datos por laboratorio. El sistema valida la disponibilidad ante reservas simultáneas.',
     stack: ['TypeScript', 'Next.js', 'NestJS', 'PostgreSQL'],
     gallery: {
-      web: shots('agenda', [['catalogo.png', 'Catálogo de actividades'], ['agenda.png', 'Agenda de reservas'], ['actividades.png', 'Administración de actividades'], ['horario.png', 'Configuración de horarios']]),
-      mobile: shots('agenda', [['mobile-catalogo.png', 'Catálogo de actividades'], ['mobile-actividad.png', 'Detalle de actividad'], ['mobile-agenda.png', 'Agenda de reservas']]),
+      web: shots('agenda', [
+        ['catalogo.png', 'Catálogo de actividades', 1919, 958],
+        ['agenda.png', 'Agenda de reservas', 1919, 959],
+        ['actividades.png', 'Administración de actividades', 1919, 959],
+        ['horario.png', 'Configuración de horarios', 1911, 957],
+      ]),
+      mobile: shots('agenda', [
+        ['mobile-catalogo.png', 'Catálogo de actividades', 423, 866],
+        ['mobile-actividad.png', 'Detalle de actividad', 423, 869],
+        ['mobile-agenda.png', 'Agenda de reservas', 421, 867],
+      ]),
     },
     links: [
       { title: 'Abrir demo', url: 'https://agenda-lab-unal.vercel.app/' },
-      { title: 'Ver código', url: 'https://github.com/JulianSantosC/agenda-lab' },
+      { title: 'Ver código', url: 'https://github.com/JulianSantosC/agenda-lab', hidden: true },
     ],
   },
   {
@@ -38,7 +47,10 @@ export const projects: Project[] = [
     details: 'Participé en el desarrollo y mantenimiento de una plataforma que reúne metas, puntos, premios y seguimiento de órdenes. También trabajé en la administración de inventarios, reportes en Excel, roles, permisos y despliegues en AWS.',
     stack: ['PHP', 'Laravel', 'Vue.js', 'MySQL', 'AWS'],
     gallery: {
-      web: shots('incentivos', [['catalogo.png', 'Catálogo de beneficios'], ['login.png', 'Inicio de sesión']]),
+      web: shots('incentivos', [
+        ['catalogo.png', 'Catálogo de beneficios', 1513, 961],
+        ['login.png', 'Inicio de sesión', 1913, 965],
+      ]),
     },
   },
   {
@@ -47,8 +59,14 @@ export const projects: Project[] = [
     details: 'Desarrollé funcionalidades, corregí errores y mejoré validaciones para administrar productos financieros. En la aplicación móvil trabajé en la interfaz y su integración con la lógica de negocio.',
     stack: ['Dart', 'PHP', 'JavaScript', 'MySQL', 'Vue.js'],
     gallery: {
-      web: shots('finantu', [['dashboard.png', 'Resumen financiero'], ['productos.png', 'Lista de productos'], ['ingreso.png', 'Registro de ingresos']]),
-      mobile: shots('finantu', [['mobile.jpg', 'Resumen en la aplicación móvil']]),
+      web: shots('finantu', [
+        ['dashboard.png', 'Resumen financiero', 1919, 650],
+        ['productos.png', 'Lista de productos', 1901, 445],
+        ['ingreso.png', 'Registro de ingresos', 1918, 686],
+      ]),
+      mobile: shots('finantu', [
+        ['mobile.jpg', 'Resumen en la aplicación móvil', 385, 852],
+      ]),
     },
   },
   {
@@ -57,8 +75,15 @@ export const projects: Project[] = [
     details: 'Participé en el ciclo de desarrollo de la aplicación y en funcionalidades para responder encuestas, consultar el perfil docente y acceder a recomendaciones. También trabajé en la integración de servicios externos del cliente al recorrido.',
     stack: ['Flutter', 'Firebase'],
     gallery: {
-      web: shots('soy-profe', [['dashboard.png', 'Panel docente'], ['descriptores.png', 'Descriptores del perfil']]),
-      mobile: shots('soy-profe', [['inicio.png', 'Bienvenida'], ['encuesta.png', 'Encuesta docente'], ['retroalimentacion.png', 'Retroalimentación']]),
+      web: shots('soy-profe', [
+        ['dashboard.png', 'Panel docente', 1920, 960],
+        ['descriptores.png', 'Descriptores del perfil', 1920, 957],
+      ]),
+      mobile: shots('soy-profe', [
+        ['inicio.png', 'Bienvenida', 422, 868],
+        ['encuesta.png', 'Encuesta docente', 418, 863],
+        ['retroalimentacion.png', 'Retroalimentación', 420, 865],
+      ]),
     },
   },
   {
@@ -67,7 +92,10 @@ export const projects: Project[] = [
     details: 'Construí con mi equipo una aplicación para publicar solicitudes, postular servicios y comunicarse por chat. Incluimos autenticación, ubicación aproximada con Google Maps y funciones offline para conexiones inestables.',
     stack: ['Flutter', 'Firebase', 'Google Maps'],
     gallery: {
-      mobile: shots('serviup', [['inicio.jpg', 'Inicio de sesión'], ['prestador.jpg', 'Vista del prestador']]),
+      mobile: shots('serviup', [
+        ['inicio.jpg', 'Inicio de sesión', 610, 1356],
+        ['prestador.jpg', 'Vista del prestador', 610, 1356],
+      ]),
     },
   },
 ];
