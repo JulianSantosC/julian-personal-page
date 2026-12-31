@@ -5,6 +5,7 @@ import { Motion } from './motion';
 import { experience } from './portfolio-data';
 import { ProjectGallery } from './project-gallery';
 
+const showContact = false;
 const github = 'https://github.com/JulianSantosC';
 
 export default function Home() {
@@ -20,7 +21,9 @@ export default function Home() {
             <a href="#acerca-de">Acerca de</a>
             <a href="#experiencia">Experiencia</a>
           </nav>
-          <a className="button header-contact" href="#contacto">Contacto <ArrowUpRight aria-hidden="true" size={15} /></a>
+          {showContact && (
+            <a className="button header-contact" href="#contacto">Contacto <ArrowUpRight aria-hidden="true" size={15} /></a>
+          )}
         </div>
       </header>
       <main id="contenido">
@@ -31,7 +34,9 @@ export default function Home() {
             <p className="hero-intro">Desarrollo y mantengo aplicaciones web y móviles para empresas. Trabajo desde la implementación de nuevas funcionalidades hasta el soporte en producción.</p>
             <div className="hero-actions">
               <a href="#proyectos" className="button primary">Ver proyectos <ArrowDown aria-hidden="true" size={18} /></a>
-              <a href={github} className="button social" target="_blank" rel="noreferrer"><Github aria-hidden="true" size={18} /> GitHub <ArrowUpRight aria-hidden="true" size={14} /></a>
+              {showContact && (
+                <a href={github} className="button social" target="_blank" rel="noreferrer"><Github aria-hidden="true" size={18} /> GitHub <ArrowUpRight aria-hidden="true" size={14} /></a>
+              )}
             </div>
           </div>
           <figure className="portrait">
@@ -90,14 +95,16 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <section className="contact section shell" id="contacto" aria-labelledby="contact-heading">
-          <div className="section-heading" data-reveal>
-            <p className="eyebrow mono"><span /> Contacto</p>
-            <h2 id="contact-heading">Hablemos<span>.</span></h2>
-            <p>Cuéntame qué necesitas construir o mejorar y quiénes usarán la solución.</p>
-          </div>
-          <ContactForm />
-        </section>
+        {showContact && (
+          <section className="contact section shell" id="contacto" aria-labelledby="contact-heading">
+            <div className="section-heading" data-reveal>
+              <p className="eyebrow mono"><span /> Contacto</p>
+              <h2 id="contact-heading">Hablemos<span>.</span></h2>
+              <p>Cuéntame qué necesitas construir o mejorar y quiénes usarán la solución.</p>
+            </div>
+            <ContactForm />
+          </section>
+        )}
       </main>
       <footer className="site-footer">
         <div className="shell footer-inner">
